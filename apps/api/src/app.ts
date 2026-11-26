@@ -1,0 +1,30 @@
+import express from 'express';
+import cors from 'cors';
+import helmet from 'helmet';
+import cookieParser from 'cookie-parser';
+import { env } from './config/env.js';
+import { errorHandler, notFoundHandler } from './middleware/error-handler.js';
+import { healthRouter } from './modules/health/health.routes.js';
+import { authRouter } from './modules/auth/auth.routes.js';
+import { buildOpenApiDocument } from './docs/openapi.js';
+import swaggerUi from 'swagger-ui-express';
+import './modules/auth/auth.docs.js';
+
+export function createApp() {
+  const app = express();
+
+  app.use(helmet());
+  app.use(cors({ origin: env.CORS_ORIGIN, credentials: true }));
+  app.use(express.json({ limit: '100kb' }));
+  app.use(cookieParser());
+
+  app.use('/api/v1', healthRouter);
+  app.use('/api/v1/auth', authRouter);
+
+  app.use('/api/docs', swaggerUi.serve, swaggerUi.setup(buildOpenApiDocument()));
+
+  app.use(notFoundHandler);
+  app.use(errorHandler);
+
+  return app;
+}

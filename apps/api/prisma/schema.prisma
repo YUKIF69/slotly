@@ -1,0 +1,124 @@
+generator client {
+    provider = "prisma-client"
+    output   = "../src/generated/prisma"
+}
+
+datasource db {
+    provider = "postgresql"
+}
+
+enum Role {
+    CLIENT
+    PROVIDER
+}
+
+enum BookingStatus {
+    PENDING
+    CONFIRMED
+    CANCELLED
+    COMPLETED
+    NO_SHOW
+}
+
+model User {
+    id           String   @id @default(uuid()) @db.Uuid
+    email        String   @unique
+    passwordHash String
+    role         Role     @default(CLIENT)
+    name         String
+    createdAt    DateTime @default(now()) @db.Timestamptz()
+    updatedAt    DateTime @updatedAt @db.Timestamptz()
+    timezone     String   @default("UTC")
+
+    services         Service[]
+    workingHours     WorkingHours[]
+    timeOff          TimeOff[]
+    clientBookings   Booking[]      @relation("ClientBookings")
+    providerBookings Booking[]      @relation("ProviderBookings")
+    sessions         Session[]
+}
+
+model Session {
+    id                       String   @id @default(uuid()) @db.Uuid
+    userId                   String   @db.Uuid
+    userAgent                String?
+    refreshTokenHash         String   @unique
+    previousRefreshTokenHash String?  @unique
+    expiresAt                DateTime @db.Timestamptz()
+    createdAt                DateTime @default(now()) @db.Timestamptz()
+    updatedAt                DateTime @updatedAt @db.Timestamptz()
+
+    user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+    @@index([userId])
+    @@index([expiresAt])
+}
+
+model Service {
+    id          String   @id @default(uuid()) @db.Uuid
+    providerId  String   @db.Uuid
+    name        String
+    description String?
+    durationMin Int
+    priceCents  Int
+    currency    String   @default("UAH") @db.Char(3)
+    isActive    Boolean  @default(true)
+    createdAt   DateTime @default(now()) @db.Timestamptz()
+    updatedAt   DateTime @updatedAt @db.Timestamptz()
+
+    provider User      @relation(fields: [providerId], references: [id], onDelete: Restrict)
+    bookings Booking[]
+
+    @@index([providerId])
+}
+
+model WorkingHours {
+    id         String @id @default(uuid()) @db.Uuid
+    providerId String @db.Uuid
+    weekday    Int
+    startMin   Int
+    endMin     Int
+
+    provider User @relation(fields: [providerId], references: [id], onDelete: Cascade)
+
+    @@unique([providerId, weekday, startMin])
+}
+
+model TimeOff {
+    id         String   @id @default(uuid()) @db.Uuid
+    providerId String   @db.Uuid
+    startsAt   DateTime @db.Timestamptz()
+    endsAt     DateTime @db.Timestamptz()
+    reason     String?
+
+    provider User @relation(fields: [providerId], references: [id], onDelete: Cascade)
+
+    @@index([providerId, startsAt])
+}
+
+model Booking {
+    id         String        @id @default(uuid()) @db.Uuid
+    clientId   String        @db.Uuid
+    serviceId  String        @db.Uuid
+    providerId String        @db.Uuid
+    startsAt   DateTime      @db.Timestamptz()
+    endsAt     DateTime      @db.Timestamptz()
+    status     BookingStatus @default(PENDING)
+
+    serviceName String
+    priceCents  Int
+    currency    String @db.Char(3)
+
+    clientNote  String?
+    cancelledAt DateTime? @db.Timestamptz()
+    cancelledBy Role?
+    createdAt   DateTime  @default(now()) @db.Timestamptz()
+    updatedAt   DateTime  @updatedAt @db.Timestamptz()
+
+    client   User    @relation("ClientBookings", fields: [clientId], references: [id], onDelete: Restrict)
+    provider User    @relation("ProviderBookings", fields: [providerId], references: [id], onDelete: Restrict)
+    service  Service @relation(fields: [serviceId], references: [id], onDelete: Restrict)
+
+    @@index([providerId, startsAt])
+    @@index([clientId, startsAt])
+}
