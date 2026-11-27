@@ -4,12 +4,35 @@ import { requireRole } from '../../middleware/require-role.js';
 import { HttpError } from '../../middleware/error-handler.js';
 import {
   createServiceSchema,
+  listServicesQuerySchema,
   serviceIdParamsSchema,
   updateServiceSchema,
 } from './services.schemas.js';
-import { createService, listOwnServices, updateOwnService } from './services.service.js';
+import {
+  createService,
+  listOwnServices,
+  listPublicServices,
+  updateOwnService,
+} from './services.service.js';
 
 export const servicesRouter = Router();
+
+// Публічний роут: має бути вище за middleware провайдера
+servicesRouter.get('/', async (req: Request, res: Response) => {
+  const query = listServicesQuerySchema.parse(req.query);
+
+  const { services, total } = await listPublicServices(query);
+
+  res.status(200).json({
+    services,
+    pagination: {
+      page: query.page,
+      limit: query.limit,
+      total,
+      totalPages: Math.ceil(total / query.limit),
+    },
+  });
+});
 
 servicesRouter.use(authenticate, requireRole('PROVIDER'));
 

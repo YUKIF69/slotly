@@ -5,6 +5,8 @@ import {
   listServicesResponseSchema,
   serviceIdParamsSchema,
   updateServiceSchema,
+  listPublicServicesResponseSchema,
+  listServicesQuerySchema,
 } from './services.schemas.js';
 
 registry.registerPath({
@@ -147,6 +149,36 @@ registry.registerPath({
     },
     404: {
       description: 'Service not found or belongs to another provider',
+      content: {
+        'application/json': {
+          schema: errorResponseSchema,
+        },
+      },
+    },
+  },
+});
+
+registry.registerPath({
+  method: 'get',
+  path: '/services',
+  tags: ['Services'],
+  summary: 'List active services (public)',
+  description:
+    "No authentication required. Returns only active services, newest first, with a short provider profile. Use `providerId` to show one provider's services.",
+  request: {
+    query: listServicesQuerySchema,
+  },
+  responses: {
+    200: {
+      description: 'Page of services',
+      content: {
+        'application/json': {
+          schema: listPublicServicesResponseSchema,
+        },
+      },
+    },
+    400: {
+      description: 'Invalid query parameters',
       content: {
         'application/json': {
           schema: errorResponseSchema,
