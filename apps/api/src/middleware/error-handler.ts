@@ -36,7 +36,13 @@ export const errorHandler: ErrorRequestHandler = (err, _req, res, next) => {
   }
 
   if (err instanceof ZodError) {
-    res.status(400).json(body('VALIDATION_ERROR', 'Invalid request', err.flatten()));
+    const details = err.issues.map((issue) => ({
+      path: issue.path.join('.'),
+      message: issue.message,
+    }));
+
+    res.status(400).json(body('VALIDATION_ERROR', 'Invalid request', details));
+
     return;
   }
 

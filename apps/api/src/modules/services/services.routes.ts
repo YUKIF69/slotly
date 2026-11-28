@@ -23,7 +23,7 @@ servicesRouter.get('/', async (req: Request, res: Response) => {
 
   const { services, total } = await listPublicServices(query);
 
-  res.status(200).json({
+  return res.status(200).json({
     services,
     pagination: {
       page: query.page,
@@ -45,7 +45,7 @@ servicesRouter.post('/', async (req: Request, res: Response) => {
 
   const service = await createService(req.user.id, input);
 
-  res.status(201).json({ service });
+  return res.status(201).json({ service });
 });
 
 servicesRouter.get('/mine', async (req: Request, res: Response) => {
@@ -55,7 +55,7 @@ servicesRouter.get('/mine', async (req: Request, res: Response) => {
 
   const service = await listOwnServices(req.user.id);
 
-  res.status(200).json({ service });
+  return res.status(200).json({ service });
 });
 
 servicesRouter.patch('/:id', async (req: Request, res: Response) => {
@@ -66,5 +66,5 @@ servicesRouter.patch('/:id', async (req: Request, res: Response) => {
   const { id } = serviceIdParamsSchema.parse(req.params);
   const input = updateServiceSchema.parse(req.body);
   const service = await updateOwnService(req.user.id, id, input);
-  res.status(200).json({ service });
+  return res.status(200).json({ service });
 });
