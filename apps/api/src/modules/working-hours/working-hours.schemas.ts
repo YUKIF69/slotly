@@ -1,20 +1,7 @@
 import { z } from 'zod';
+import { endTimeSchema, startTimeSchema, timeToMinutes } from '../../lib/time-input.js';
 
-// HH:mm -> minutes from midnight
-const timeToMinutes = (time: string): number => {
-  const hours = Number(time.slice(0, 2));
-  const minutes = Number(time.slice(3, 5));
-
-  return hours * 60 + minutes;
-};
-
-// Start: 00:00–23:59
-const startTimeSchema = z.string().regex(/^(?:[01]\d|2[0-3]):[0-5]\d$/, 'Invalid start time');
-
-// End: 00:00–23:59 or 24:00
-const endTimeSchema = z.string().regex(/^(?:(?:[01]\d|2[0-3]):[0-5]\d|24:00)$/, 'Invalid end time');
-
-const scheduleIntervalSchema = z
+export const scheduleIntervalSchema = z
   .object({
     weekday: z.number().int().min(1).max(7),
     start: startTimeSchema,

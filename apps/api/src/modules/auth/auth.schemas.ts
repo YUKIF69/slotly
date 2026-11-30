@@ -1,15 +1,7 @@
 import { z } from 'zod';
+import { isValidTimeZone } from '../../lib/time.js';
 
 const email = z.string().trim().toLowerCase().email().max(254);
-
-const isValidTimeZone = (tz: string): boolean => {
-  try {
-    new Intl.DateTimeFormat('en-US', { timeZone: tz });
-    return true;
-  } catch {
-    return false;
-  }
-};
 
 export const registerSchema = z.object({
   email,

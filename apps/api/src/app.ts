@@ -8,11 +8,13 @@ import { healthRouter } from './modules/health/health.routes.js';
 import { authRouter } from './modules/auth/auth.routes.js';
 import { servicesRouter } from './modules/services/services.routes.js';
 import { workingHoursRouter } from './modules/working-hours/working-hours.routes.js';
+import { timeOffRouter } from './modules/time-off/time-off.routes.js';
 import { buildOpenApiDocument } from './docs/openapi.js';
 import swaggerUi from 'swagger-ui-express';
 import './modules/auth/auth.docs.js';
 import './modules/services/services.docs.js';
 import './modules/working-hours/working-hours.docs.js';
+import './modules/time-off/time-off.docs.js';
 
 export function createApp() {
   const app = express();
@@ -26,6 +28,7 @@ export function createApp() {
   app.use('/api/v1/auth', authRouter);
   app.use('/api/v1/services', servicesRouter);
   app.use('/api/v1/working-hours', workingHoursRouter);
+  app.use('/api/v1/time-off', timeOffRouter);
 
   app.use('/api/docs', swaggerUi.serve, swaggerUi.setup(buildOpenApiDocument()));
 
