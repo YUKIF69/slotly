@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { MAX_BUFFER_MIN, MAX_SLOT_STEP_MIN, MIN_SLOT_STEP_MIN } from '../../lib/slot-limits.js';
 
 export const createServiceSchema = z.object({
   name: z.string().trim().min(1).max(100),
@@ -8,6 +9,22 @@ export const createServiceSchema = z.object({
   durationMin: z.number().int().min(5).max(480),
 
   priceCents: z.number().int().min(0).max(100_000_000),
+
+  bufferMin: z
+    .number()
+    .int()
+    .min(0)
+    .max(MAX_BUFFER_MIN)
+    .default(0)
+    .describe('Buffer time after each booking, in minutes'),
+
+  slotStepMin: z
+    .number()
+    .int()
+    .min(MIN_SLOT_STEP_MIN)
+    .max(MAX_SLOT_STEP_MIN)
+    .default(30)
+    .describe('Interval between available booking start times, in minutes'),
 
   currency: z
     .string()
@@ -24,6 +41,8 @@ export const serviceSchema = z.object({
   description: z.string().nullable(),
   durationMin: z.number().int(),
   priceCents: z.number().int(),
+  bufferMin: z.number().int(),
+  slotStepMin: z.number().int(),
   currency: z.string(),
   isActive: z.boolean(),
   createdAt: z.string().datetime(),

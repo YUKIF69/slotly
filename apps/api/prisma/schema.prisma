@@ -63,6 +63,8 @@ model Service {
     priceCents  Int
     currency    String   @default("UAH") @db.Char(3)
     isActive    Boolean  @default(true)
+    bufferMin   Int      @default(0)
+    slotStepMin Int      @default(30)
     createdAt   DateTime @default(now()) @db.Timestamptz()
     updatedAt   DateTime @updatedAt @db.Timestamptz()
 
@@ -114,6 +116,7 @@ model Booking {
     cancelledBy Role?
     createdAt   DateTime  @default(now()) @db.Timestamptz()
     updatedAt   DateTime  @updatedAt @db.Timestamptz()
+    bufferMin   Int       @default(0)
 
     client   User    @relation("ClientBookings", fields: [clientId], references: [id], onDelete: Restrict)
     provider User    @relation("ProviderBookings", fields: [providerId], references: [id], onDelete: Restrict)
